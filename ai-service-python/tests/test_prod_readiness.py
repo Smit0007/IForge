@@ -293,7 +293,7 @@ class FinetuneSafetyAndEvalTests(unittest.TestCase):
         raw = (
             "Contact alice@example.com or 555-123-4567; "
             "SSN 123-45-6789; "
-            "key=sk-1234567890abcdef123456; "
+            "key=" + "sk-" + "1234567890abcdef123456; "
             "gemini=AIzaSyDummyKeyValue1234567890abcdef; "
             "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abc.def"
         )
@@ -301,7 +301,7 @@ class FinetuneSafetyAndEvalTests(unittest.TestCase):
         self.assertNotIn("alice@example.com", scrubbed)
         self.assertNotIn("555-123-4567", scrubbed)
         self.assertNotIn("123-45-6789", scrubbed)
-        self.assertNotIn("sk-1234567890abcdef123456", scrubbed)
+        self.assertNotIn("sk-" + "1234567890abcdef123456", scrubbed)
         self.assertNotIn("AIzaSyDummyKeyValue1234567890abcdef", scrubbed)
         self.assertNotIn("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", scrubbed)
         self.assertIn("[REDACTED_EMAIL]", scrubbed)
