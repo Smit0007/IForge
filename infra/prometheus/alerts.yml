@@ -1,0 +1,158 @@
+groups:
+  - name: agentforge.availability
+    rules:
+      - alert: ServiceDown
+        expr: up{job="backend-java"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend-java
+        annotations:
+          summary: "Backend control plane is down"
+          description: "Prometheus cannot scrape backend-java ({{ $labels.instance }}) for more than 1 minute."
+          runbook: "docs/RUNBOOK.md#service-outages"
+
+      - alert: AiServiceDown
+        expr: up{job="ai-service-python"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: ai-service-python
+        annotations:
+          summary: "AI execution service is down"
+          description: "Prometheus cannot scrape ai-service-python ({{ $labels.instance }}) for more than 1 minute."
+          runbook: "docs/RUNBOOK.md#ai-provider-or-service-outage"
+
+  - name: agentforge.performance
+    rules:
+      - alert: HighHttpErrorRate
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{job="backend-java",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_server_requests_seconds_count{job="backend-java"}[5m])), 0.001)
+          ) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+          service: backend-java
+        annotations:
+          summary: "High HTTP 5xx error rate on backend-java"
+          description: "5xx error rate is {{ $value | humanizePercentage }} over the last 5m (threshold: 5%)."
+          runbook: "docs/RUNBOOK.md#high-error-rate"
+
+      - alert: HighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_server_requests_seconds_bucket{job="backend-java"}[5m])) by (le)
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: backend-java
+        annotations:
+          summary: "High p95 request latency on backend-java"
+          description: "p95 HTTP latency is {{ $value | humanizeDuration }} over the last 5m (threshold: 2s)."
+          runbook: "docs/RUNBOOK.md#high-latency"
+
+  - name: agentforge.traffic
+    rules:
+      - alert: RateLimitSpike
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="backend-java",status="429"}[2m])) > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: backend-java
+        annotations:
+          summary: "Spike in HTTP 429 rate-limited requests"
+          description: "backend-java is returning {{ $value | printf \"%.2f\" }} req/s of HTTP 429 responses."
+          runbook: "docs/RUNBOOK.md#rate-limit-spikes"
+
+      - alert: HighRateLimitRejections
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{job="backend-java",status="429"}[5m]))
+            /
+            clamp_min(sum(rate(http_server_requests_seconds_count{job="backend-java"}[5m])), 0.001)
+          ) > 0.10
+        for: 3m
+        labels:
+          severity: warning
+          service: backend-java
+        annotations:
+          summary: "High ratio of rate-limit rejections"
+          description: "More than 10% of requests ({{ $value | humanizePercentage }}) are being rejected with HTTP 429 over the last 5m."
+          runbook: "docs/RUNBOOK.md#rate-limit-spikes"
+
+  - name: agentforge.dsft
+    rules:
+      - alert: DsftTrainingJobFailures
+        expr: |
+          sum(increase(dsft_training_jobs_failed_total[15m])) > 0
+        for: 2m
+        labels:
+          severity: critical
+          service: ai-service-python
+          component: dsft
+        annotations:
+          summary: "DSFT training job failure detected"
+          description: "{{ $value }} DSFT training job(s) failed in the last 15m."
+          runbook: "docs/DSFT_ARCHITECTURE.md#observability-and-alerts"
+
+      - alert: DsftTrainingJobStuck
+        expr: |
+          max(dsft_training_job_running_duration_seconds) > 21600
+        for: 10m
+        labels:
+          severity: warning
+          service: ai-service-python
+          component: dsft
+        annotations:
+          summary: "DSFT training job appears stuck"
+          description: "A DSFT training job has been running for {{ $value | humanizeDuration }} (threshold: 6h)."
+          runbook: "docs/DSFT_ARCHITECTURE.md#observability-and-alerts"
+
+      - alert: DsftAdapterLoadFailures
+        expr: |
+          sum(increase(dsft_adapter_load_failures_total[10m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: ai-service-python
+          component: dsft
+        annotations:
+          summary: "DSFT adapter load failure detected"
+          description: "{{ $value }} adapter load failure(s) occurred in the last 10m; requests are falling back to base models."
+          runbook: "docs/DSFT_ARCHITECTURE.md#observability-and-alerts"
+
+      - alert: DsftHighRoutingFallbackRate
+        expr: |
+          (
+            sum(rate(dsft_routing_fallback_total[10m]))
+            /
+            clamp_min(sum(rate(dsft_routing_decisions_total[10m])), 0.001)
+          ) > 0.20
+        for: 5m
+        labels:
+          severity: warning
+          service: ai-service-python
+          component: dsft
+        annotations:
+          summary: "High DSFT adapter routing fallback rate"
+          description: "More than 20% of DSFT routing decisions ({{ $value | humanizePercentage }}) fell back to the base model over the last 10m."
+          runbook: "docs/DSFT_ARCHITECTURE.md#observability-and-alerts"
+
+      - alert: DsftDatasetValidationFailures
+        expr: |
+          sum(increase(dsft_dataset_validation_failures_total[15m])) > 3
+        for: 2m
+        labels:
+          severity: warning
+          service: backend-java
+          component: dsft
+        annotations:
+          summary: "Spike in DSFT dataset validation failures"
+          description: "{{ $value }} dataset validation failure(s) occurred in the last 15m."
+          runbook: "docs/DSFT_ARCHITECTURE.md#observability-and-alerts"

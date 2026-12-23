@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    password: ${DATABASE_PASSWORD}
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  cookie:
+    secure: true
+    include-tokens-in-body: false
+  ai-service:
+    stream-enabled: ${AI_SERVICE_STREAM_ENABLED:true}
+    allow-simulated-fallback: false
+  otp:
+    log-code-when-smtp-disabled: false

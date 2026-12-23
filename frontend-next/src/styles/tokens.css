@@ -1,0 +1,115 @@
+/* AgentForge Design Tokens
+ * Aesthetic: Minimal, editorial, high-contrast #0A0A0A / #FFFFFF
+ * Borders: 1px hairline rgba(128, 128, 128, 0.2) — no heavy shadows or gradients
+ * Accent: #00E676 strictly for primary CTAs, active indicators, and focus/hover states
+ * Typography: Inter (UI/body) + Cormorant Garamond Italic (1–2 accent words per headline)
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Core surfaces — crisp white canvas */
+  --bg-canvas: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f2f2f2;
+  --bg-inverse: #0a0a0a;
+
+  /* Core foregrounds — high-contrast black ink */
+  --fg-primary: #0a0a0a;
+  --fg-secondary: #4a4a4a;
+  --fg-muted: #666666;
+  --fg-inverse: #ffffff;
+
+  /* 1px hairline borders */
+  --border-hairline: rgba(128, 128, 128, 0.2);
+  --border-strong: rgba(10, 10, 10, 0.35);
+  --border-inverse: rgba(255, 255, 255, 0.22);
+
+  /* Accent — bright green (#00E676) reserved strictly for CTAs, active indicators, focus/hover */
+  --accent: #00e676;
+  --accent-hover: #00c864;
+  --accent-active: #00b058;
+  --accent-ink: #0a0a0a;
+  --accent-tint: rgba(0, 230, 118, 0.12);
+  --accent-border: rgba(0, 230, 118, 0.5);
+  --accent-ring: rgba(0, 230, 118, 0.6);
+
+  /* Feedback states (restrained, WCAG AA+ compliant) */
+  --status-danger: #c62828;
+  --status-danger-tint: rgba(198, 40, 40, 0.08);
+  --status-danger-border: rgba(198, 40, 40, 0.35);
+  --status-warning: #8f5a00;
+  --status-warning-tint: rgba(143, 90, 0, 0.08);
+  --status-warning-border: rgba(143, 90, 0, 0.35);
+
+  /* Typography */
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-editorial: var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale */
+  --text-display: clamp(2.5rem, 5vw, 4.75rem);
+  --text-h1: clamp(2rem, 3.5vw, 3.25rem);
+  --text-h2: clamp(1.5rem, 2.4vw, 2.125rem);
+  --text-h3: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --text-xs: 0.75rem;
+
+  /* Measure & layout */
+  --measure-body: 68ch;
+  --container-max: 80rem;
+  --header-height: 4rem;
+
+  /* Radii — crisp editorial geometry */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px;
+
+  /* Z-index layers */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* Motion — fast exponential ease-out, transform/opacity only */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-crisp: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+}
+
+/* High-contrast dark editorial theme */
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0a0a0a;
+  --bg-surface: #111111;
+  --bg-elevated: #141414;
+  --bg-subtle: #1a1a1a;
+  --bg-inverse: #ffffff;
+
+  --fg-primary: #ffffff;
+  --fg-secondary: #c4c4c4;
+  --fg-muted: #949494;
+  --fg-inverse: #0a0a0a;
+
+  --border-hairline: rgba(128, 128, 128, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.35);
+  --border-inverse: rgba(10, 10, 10, 0.2);
+
+  --status-danger: #ff6b6b;
+  --status-danger-tint: rgba(255, 107, 107, 0.12);
+  --status-danger-border: rgba(255, 107, 107, 0.38);
+  --status-warning: #f5b942;
+  --status-warning-tint: rgba(245, 185, 66, 0.12);
+  --status-warning-border: rgba(245, 185, 66, 0.38);
+}

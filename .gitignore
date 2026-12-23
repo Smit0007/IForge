@@ -1,0 +1,48 @@
+# Environment & secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.jks
+credentials.json
+
+# Large ML / adapter binaries (exceed GitHub 100 MB limit; publish via Release / HF Hub / Git LFS)
+adapter_export.zip
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+artifacts/adapters/*/adapter_model.*
+
+# Build & runtime artifacts
+node_modules/
+**/node_modules/
+.next/
+**/target/
+__pycache__/
+**/__pycache__/
+*.pyc
+exports/
+**/exports/
+uploads/
+**/uploads/
+backups/
+*.dump
+*.sha256
+
+# Local IDE / OS / agent state
+.DS_Store
+Thumbs.db
+.vscode/
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+.impeccable/

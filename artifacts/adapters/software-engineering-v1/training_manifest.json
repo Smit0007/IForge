@@ -1,0 +1,22 @@
+{
+  "job_id": "job-demo-001",
+  "base_model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "base_model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "tokenizer_name": "Qwen/Qwen2.5-3B-Instruct",
+  "chat_template_applied": true,
+  "lora_config": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "gate_proj",
+      "down_proj",
+      "v_proj",
+      "up_proj",
+      "k_proj",
+      "o_proj"
+    ]
+  },
+  "dataset_sha256": "bb35b5ca79a929abffd3b6a9a49a332da560cc761172a066f29ff1ba59aad5e1"
+}
