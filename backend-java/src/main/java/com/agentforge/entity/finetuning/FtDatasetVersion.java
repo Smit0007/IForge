@@ -34,6 +34,7 @@ public class FtDatasetVersion {
     @Column(name = "storage_uri", nullable = false, columnDefinition = "TEXT")
     private String storageUri;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "checksum_sha256", length = 64)
     private String checksumSha256;
 

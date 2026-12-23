@@ -47,6 +47,7 @@ public class FtModelAdapter {
     @Column(name = "artifact_uri", nullable = false, columnDefinition = "TEXT")
     private String artifactUri;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "artifact_checksum", length = 64)
     private String artifactChecksum;
 
