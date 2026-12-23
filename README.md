@@ -15,6 +15,17 @@
 - **Reliability & Disaster Recovery:** Verified `pg_dump`/`pg_restore` drill with SHA-256 check in **`1.21 s` total RTO** (`0.24 s` backup, `0.97 s` restore; `18/18` tables & HNSW index intact); `FOR UPDATE SKIP LOCKED` Kafka transactional outbox with DLQ.
 - **Testing & Observability:** **`100` automated tests passing** (`40` Java incl. Testcontainers PG 16 + Kafka 3.8, `60` Python incl. FastAPI/DSFT/vLLM), Prometheus alert rules (`agentforge.dsft`), Grafana dashboards, and Next.js `96.1 req/s` (`p50 = 27.5 ms`).
 
+## Screenshots
+
+### Workspace & Auth
+![IForge Dashboard](docs/screenshots/dashboard.png)
+
+### Model Registry
+![IForge Model Registry](docs/screenshots/models.png)
+
+### Observability
+![IForge Observability](docs/screenshots/observability.png)
+
 ## Architecture
 
 ```mermaid
