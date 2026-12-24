@@ -95,7 +95,6 @@ public class FileStorageService {
         return aiServiceClient.searchChunks(projectId, query, limit);
     }
 
-    @Transactional
     public FileResponse store(UUID projectId, UUID userId, MultipartFile multipartFile) {
         Project project = projectService.findOwnedProject(projectId, userId);
         validateFile(multipartFile);
