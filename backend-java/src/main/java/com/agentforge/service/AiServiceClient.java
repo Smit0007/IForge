@@ -63,20 +63,37 @@ public class AiServiceClient {
             String mimeType
     ) {
         try {
-            String payload = objectMapper.writeValueAsString(Map.of(
-                    "project_id", projectId.toString(),
-                    "file_id", fileId.toString(),
-                    "file_path", storagePath,
-                    "filename", originalFilename,
-                    "content_type", mimeType
-            ));
-
-            HttpRequest request = applyInternalAuth(HttpRequest.newBuilder()
+            HttpRequest.Builder reqBuilder = applyInternalAuth(HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl() + "/api/v1/ingest"))
-                    .header("Content-Type", "application/json")
-                    .timeout(Duration.ofSeconds(30)))
-                    .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
-                    .build();
+                    .timeout(Duration.ofSeconds(60)));
+
+            java.nio.file.Path localPath = storagePath != null ? java.nio.file.Path.of(storagePath) : null;
+            if (localPath != null && java.nio.file.Files.isReadable(localPath)) {
+                String boundary = "----IForgeBoundary" + UUID.randomUUID().toString().replace("-", "");
+                byte[] fileBytes = java.nio.file.Files.readAllBytes(localPath);
+                byte[] multipartBody = buildMultipartIngestBody(
+                        boundary,
+                        projectId.toString(),
+                        fileId.toString(),
+                        originalFilename == null ? "document.bin" : originalFilename,
+                        mimeType == null ? "application/octet-stream" : mimeType,
+                        fileBytes
+                );
+                reqBuilder.header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(multipartBody));
+            } else {
+                String payload = objectMapper.writeValueAsString(Map.of(
+                        "project_id", projectId.toString(),
+                        "file_id", fileId.toString(),
+                        "file_path", storagePath,
+                        "filename", originalFilename,
+                        "content_type", mimeType
+                ));
+                reqBuilder.header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8));
+            }
+
+            HttpRequest request = reqBuilder.build();
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() >= 400) {
@@ -93,6 +110,38 @@ public class AiServiceClient {
             log.warn("AI service ingest unavailable for file {}: {}", fileId, ex.getMessage());
             return Optional.empty();
         }
+    }
+
+    private static byte[] buildMultipartIngestBody(
+            String boundary,
+            String projectId,
+            String fileId,
+            String filename,
+            String contentType,
+            byte[] fileBytes
+    ) throws java.io.IOException {
+        String safeFilename = filename.replace("\"", "_").replace("\r", "").replace("\n", "");
+        String safeContentType = contentType.replace("\r", "").replace("\n", "");
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(fileBytes.length + 1024);
+        String[][] fields = {
+                {"project_id", projectId},
+                {"file_id", fileId},
+                {"filename", safeFilename},
+                {"content_type", safeContentType}
+        };
+        for (String[] field : fields) {
+            String part = "--" + boundary + "\r\n"
+                    + "Content-Disposition: form-data; name=\"" + field[0] + "\"\r\n\r\n"
+                    + field[1] + "\r\n";
+            out.write(part.getBytes(StandardCharsets.UTF_8));
+        }
+        String fileHeader = "--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"file\"; filename=\"" + safeFilename + "\"\r\n"
+                + "Content-Type: " + safeContentType + "\r\n\r\n";
+        out.write(fileHeader.getBytes(StandardCharsets.UTF_8));
+        out.write(fileBytes);
+        out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        return out.toByteArray();
     }
 
     public List<DocumentChunkResponse> searchChunks(UUID projectId, String query, int limit) {
