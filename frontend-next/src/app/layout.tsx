@@ -1,21 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["latin"],
-  style: ["italic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-cormorant-garamond",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -41,12 +25,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${cormorantGaramond.variable}`}
-      suppressHydrationWarning
-    >
-      <body className="bg-canvas text-ink-primary font-sans antialiased selection:bg-accent selection:text-accent-ink">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap"
+        />
+      </head>
+      <body
+        className="bg-canvas text-ink-primary font-sans antialiased selection:bg-accent selection:text-accent-ink"
+        style={
+          {
+            "--font-inter": "'Inter', system-ui, -apple-system, sans-serif",
+            "--font-cormorant-garamond": "'Cormorant Garamond', Georgia, serif",
+          } as React.CSSProperties
+        }
+      >
         {children}
       </body>
     </html>
